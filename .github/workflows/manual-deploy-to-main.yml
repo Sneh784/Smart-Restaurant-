@@ -1,0 +1,71 @@
+
+name: Manual Deploy to Main
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Type DEPLOY to merge development into main'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy-to-main:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate Deployment Confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          if [ "$CONFIRMATION" != "DEPLOY" ]; then
+            echo "Invalid confirmation. Deployment cancelled."
+            exit 1
+          fi
+
+          echo "DEPLOY confirmation accepted."
+
+      - name: Create PR from Development to Main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUMBER=$(gh pr list \
+            --head development \
+            --base main \
+            --state open \
+            --json number \
+            --jq '.[0].number')
+
+          if [ -z "$PR_NUMBER" ]; then
+            gh pr create \
+              --base main \
+              --head development \
+              --title "Production Deployment: development to main" \
+              --body "Production promotion approved through GitHub Actions."
+
+            PR_NUMBER=$(gh pr list \
+              --head development \
+              --base main \
+              --state open \
+              --json number \
+              --jq '.[0].number')
+          fi
+
+          if [ -z "$PR_NUMBER" ]; then
+            echo "Unable to find or create deployment PR."
+            exit 1
+          fi
+
+          echo "Enabling auto-merge for PR #$PR_NUMBER"
+
+          gh pr merge "$PR_NUMBER" \
+            --auto \
+            --merge
