@@ -19,42 +19,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Create PR to Development
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create and auto-merge PR to Development
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: ${{ github.ref_name }}
-        run: |
-          echo "Processing branch: $BRANCH"
-
-          PR_NUMBER=$(gh pr list \
-            --head "$BRANCH" \
-            --base development \
-            --state open \
-            --json number \
-            --jq '.[0].number')
-
-          if [ -z "$PR_NUMBER" ]; then
-            gh pr create \
-              --base development \
-              --head "$BRANCH" \
-              --title "Merge $BRANCH into development" \
-              --body "Automated PR from $BRANCH to development."
-
-            PR_NUMBER=$(gh pr list \
-              --head "$BRANCH" \
-              --base development \
-              --state open \
-              --json number \
-              --jq '.[0].number')
-          fi
-
-          if [ -z "$PR_NUMBER" ]; then
-            echo "Unable to find or create PR."
-            exit 1
-          fi
-
-          echo "Enabling auto-merge for PR #$PR_NUMBER"
-
-          gh pr merge "$PR_NUMBER" \
-            --auto \
-            --squash
+        run: node scripts/auto-merge-to-development.cjs

@@ -28,5 +28,6 @@ jobs:
       - name: Validate confirmation and promote development
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
+          DEPLOYMENT_REF: ${{ github.ref }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/manual-deploy.cjs

@@ -25,9 +25,18 @@ function findOpenDeploymentPr(ghCommand) {
   ]).trim();
 }
 
-function runDeployment({ confirmation, ghCommand = runGh, log = console.log }) {
+function runDeployment({
+  confirmation,
+  deploymentRef = process.env.DEPLOYMENT_REF,
+  ghCommand = runGh,
+  log = console.log,
+}) {
   if (confirmation !== 'DEPLOY') {
     throw new Error('Invalid confirmation. Deployment cancelled.');
+  }
+
+  if (deploymentRef && deploymentRef !== 'refs/heads/main') {
+    throw new Error('Production deployment must be run from the main branch.');
   }
 
   log('DEPLOY confirmation accepted.');

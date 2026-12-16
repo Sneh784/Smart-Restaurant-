@@ -21,6 +21,24 @@ test('rejects an incorrect confirmation without calling GitHub CLI', () => {
   assert.equal(ghCalled, false);
 });
 
+test('rejects production deployment dispatched from a branch other than main', () => {
+  let ghCalled = false;
+
+  assert.throws(
+    () =>
+      runDeployment({
+        confirmation: 'DEPLOY',
+        deploymentRef: 'refs/heads/dev-feature',
+        ghCommand: () => {
+          ghCalled = true;
+        },
+        log: quietLog,
+      }),
+    { message: 'Production deployment must be run from the main branch.' },
+  );
+  assert.equal(ghCalled, false);
+});
+
 test('enables merge for an existing open development-to-main PR', () => {
   const calls = [];
   const ghCommand = (args) => {
