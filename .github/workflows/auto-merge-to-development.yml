@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Create PR to Development
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
           BRANCH: ${{ github.ref_name }}
         run: |
           echo "Processing branch: $BRANCH"
