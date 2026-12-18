@@ -29,6 +29,6 @@ jobs:
 
       - name: Create and auto-merge PR to Development
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
           BRANCH: ${{ github.ref_name }}
         run: node scripts/auto-merge-to-development.cjs
