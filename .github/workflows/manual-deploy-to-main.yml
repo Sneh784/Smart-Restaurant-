@@ -22,9 +22,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Validate Deployment Confirmation
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate confirmation and promote development
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
+          DEPLOYMENT_REF: ${{ github.ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/manual-deploy.cjs
         run: |
           if [ "$CONFIRMATION" != "DEPLOY" ]; then
             echo "Invalid confirmation. Deployment cancelled."
