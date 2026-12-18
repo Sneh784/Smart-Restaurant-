@@ -44,5 +44,5 @@ jobs:
         with:
           node-version: 22
 
-      - name: Test manual deployment workflow
-        run: node --test scripts/manual-deploy.test.cjs
+      - name: Test deployment workflows
+        run: node --test scripts/*.test.cjs
