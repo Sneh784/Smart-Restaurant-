@@ -1,17 +1,5 @@
 require("dotenv").config();
-
-const express = require("express");
-const cors = require("cors");
-
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-const db = require("./config/database");
-
-const PORT = process.env.PORT || 5009;
-
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+require("./config/env").validate(process.env);
+const app = require("./app")(require("./config/database"));
+const port = process.env.PORT || 5009;
+app.listen(port, () => console.log(`Server running on port ${port}`));

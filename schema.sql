@@ -38,6 +38,9 @@ CREATE TABLE users (
 
 CREATE TABLE super_admin_accounts (
     user_id BIGINT UNSIGNED NOT NULL,
+    singleton_key TINYINT GENERATED ALWAYS AS (1) STORED,
+    session_hash CHAR(64) NULL,
+    UNIQUE KEY uq_single_super_admin (singleton_key),
     granted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     CONSTRAINT fk_super_admin_user FOREIGN KEY (user_id)
@@ -66,7 +69,9 @@ CREATE TABLE tenant_memberships (
 CREATE TABLE tenant_membership_roles (
     tenant_id BIGINT UNSIGNED NOT NULL,
     membership_id BIGINT UNSIGNED NOT NULL,
-    role_code ENUM('owner', 'manager', 'kitchen_staff', 'cashier') NOT NULL,
+    role_code ENUM('admin', 'manager', 'kitchen_staff', 'cashier', 'owner', 'superadmin') NOT NULL,
+    superadmin_key TINYINT GENERATED ALWAYS AS (IF(role_code='superadmin',1,NULL)) STORED,
+    UNIQUE KEY uq_single_super_role (superadmin_key),
     assigned_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (tenant_id, membership_id, role_code),
     KEY idx_membership_roles_role (tenant_id, role_code),

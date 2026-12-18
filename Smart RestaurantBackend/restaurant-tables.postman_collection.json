@@ -1,0 +1,645 @@
+{
+  "info": {
+    "name": "Restaurant tables and QR",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5009"
+    },
+    {
+      "key": "branchId",
+      "value": "1"
+    },
+    {
+      "key": "number",
+      "value": "A1"
+    },
+    {
+      "key": "tableId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create table",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/restaurant-tables",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"branch_id\": \"{{branchId}}\",\n  \"table_number\": \"{{number}}\",\n  \"capacity\": 4,\n  \"location_description\": \"Window\",\n  \"status\": \"available\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "Create table",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/restaurant-tables",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branch_id\": \"{{branchId}}\",\n  \"table_number\": \"{{number}}\",\n  \"capacity\": 4,\n  \"location_description\": \"Window\",\n  \"status\": \"available\"\n}"
+            }
+          },
+          "code": 201,
+          "status": "Created",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"table\": {\n    \"table_id\": 7,\n    \"tenant_id\": 1,\n    \"branch_id\": 1,\n    \"table_number\": \"A1\",\n    \"capacity\": 4,\n    \"location_description\": \"Window\",\n    \"status\": \"available\",\n    \"created_at\": \"2026-01-01T00:00:00.000Z\",\n    \"updated_at\": \"2026-01-01T00:00:00.000Z\"\n  },\n  \"qr_code\": {\n    \"qr_code_id\": 9,\n    \"tenant_id\": 1,\n    \"branch_id\": 1,\n    \"table_id\": 7,\n    \"token\": \"abababababababababababababababababababababababababababababababab\",\n    \"destination_url\": \"https://example.org/menu?token=abababababababababababababababababababababababababababababababab\",\n    \"status\": \"active\",\n    \"expires_at\": null,\n    \"created_at\": \"2026-01-01T00:00:00.000Z\"\n  },\n  \"image_base64\": \"iVBORw0KGgo...\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"tableId\", pm.response.json().table.table_id);",
+              "  pm.collectionVariables.set(\"token\", pm.response.json().qr_code.token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List and filter",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurant-tables?branch_id={{branchId}}&status=available&search={{number}}",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "List and filter",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/restaurant-tables?branch_id={{branchId}}&status=available&search={{number}}",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"table_id\": 7,\n    \"tenant_id\": 1,\n    \"branch_id\": 1,\n    \"table_number\": \"A1\",\n    \"capacity\": 4,\n    \"location_description\": \"Window\",\n    \"status\": \"available\",\n    \"created_at\": \"2026-01-01T00:00:00.000Z\",\n    \"updated_at\": \"2026-01-01T00:00:00.000Z\"\n  }\n]"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get table",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "Get table",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"table_id\": 7,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_number\": \"A1\",\n  \"capacity\": 4,\n  \"location_description\": \"Window\",\n  \"status\": \"available\",\n  \"created_at\": \"2026-01-01T00:00:00.000Z\",\n  \"updated_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update capacity",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"capacity\": 6\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "Update capacity",
+          "originalRequest": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity\": 6\n}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"table_id\": 7,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_number\": \"A1\",\n  \"capacity\": 6,\n  \"location_description\": \"Window\",\n  \"status\": \"available\",\n  \"created_at\": \"2026-01-01T00:00:00.000Z\",\n  \"updated_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reserve",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"reserved\"\n}"
+        }
+      },
+      "response": [
+        {
+          "name": "Reserve",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"reserved\"\n}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"table_id\": 7,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_number\": \"A1\",\n  \"capacity\": 6,\n  \"location_description\": \"Window\",\n  \"status\": \"reserved\",\n  \"created_at\": \"2026-01-01T00:00:00.000Z\",\n  \"updated_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "QR details",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "QR details",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"qr_code_id\": 9,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_id\": 7,\n  \"token\": \"abababababababababababababababababababababababababababababababab\",\n  \"destination_url\": \"https://example.org/menu?token=abababababababababababababababababababababababababababababababab\",\n  \"status\": \"active\",\n  \"expires_at\": null,\n  \"created_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PNG image",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/image",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "PNG image",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/image",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "image/png"
+            }
+          ],
+          "body": null
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"PNG\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PNG download",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/download",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "PNG download",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/download",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "image/png"
+            }
+          ],
+          "body": null
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"PNG\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public scan",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/public/qr/{{token}}",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [
+        {
+          "name": "Public scan",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/public/qr/{{token}}",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"tenant_id\": 1,\n  \"restaurant_name\": \"Cafe\",\n  \"branch_id\": 1,\n  \"branch_name\": \"Main\",\n  \"table_id\": 7,\n  \"table_number\": \"A1\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/revoke",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "Revoke",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/revoke",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"qr_code_id\": 9,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_id\": 7,\n  \"token\": \"abababababababababababababababababababababababababababababababab\",\n  \"destination_url\": \"https://example.org/menu?token=abababababababababababababababababababababababababababababababab\",\n  \"status\": \"revoked\",\n  \"expires_at\": null,\n  \"created_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejected scan",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/public/qr/{{token}}",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [
+        {
+          "name": "Rejected scan",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/public/qr/{{token}}",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "code": 404,
+          "status": "Not Found",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"Resource unavailable\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reactivate",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/reactivate",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "Reactivate",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/reactivate",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"qr_code_id\": 9,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_id\": 7,\n  \"token\": \"abababababababababababababababababababababababababababababababab\",\n  \"destination_url\": \"https://example.org/menu?token=abababababababababababababababababababababababababababababababab\",\n  \"status\": \"active\",\n  \"expires_at\": null,\n  \"created_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Regenerate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/regenerate",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "Regenerate",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}/qr-code/regenerate",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"qr_code_id\": 9,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_id\": 7,\n  \"token\": \"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n  \"destination_url\": \"https://example.org/menu?token=cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n  \"status\": \"active\",\n  \"expires_at\": null,\n  \"created_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deactivate",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}",
+        "header": []
+      },
+      "response": [
+        {
+          "name": "Deactivate",
+          "originalRequest": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/restaurant-tables/{{tableId}}",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"table_id\": 7,\n  \"tenant_id\": 1,\n  \"branch_id\": 1,\n  \"table_number\": \"A1\",\n  \"capacity\": 6,\n  \"location_description\": \"Window\",\n  \"status\": \"inactive\",\n  \"created_at\": \"2026-01-01T00:00:00.000Z\",\n  \"updated_at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
